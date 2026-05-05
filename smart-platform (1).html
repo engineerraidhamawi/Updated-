@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>منصة ذكية</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#f8f7f4;--bg2:#ffffff;--bg3:#f0ede8;--txt:#181816;--txt2:#6b6964;--txt3:#a8a5a0;--bdr:#e2dfd8;--bdr2:#ccc9c2;--acc:#534AB7;--acc-l:#EEEDFE;--acc-d:#3C3489;--grn:#0F6E56;--grn-l:#E1F5EE;--red:#993C1D;--red-l:#FAECE7;--amb:#BA7517;--amb-l:#FAEEDA;--r:8px;--r2:12px;}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;background:var(--bg);color:var(--txt);height:100vh;overflow:hidden;}
+.app{display:flex;height:100vh;position:relative;}
+.sidebar{width:200px;min-width:200px;background:var(--bg2);border-left:1px solid var(--bdr);display:flex;flex-direction:column;}
+.logo{padding:16px;border-bottom:1px solid var(--bdr);}
+.logo-name{font-size:15px;font-weight:600;}
+.logo-sub{font-size:11px;color:var(--txt3);margin-top:2px;}
+.nav{flex:1;padding:6px 5px;overflow-y:auto;}
+.nav-sec{font-size:9px;font-weight:600;color:var(--txt3);letter-spacing:.08em;text-transform:uppercase;padding:10px 8px 3px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:var(--r);margin:1px 0;font-size:13px;color:var(--txt2);cursor:pointer;transition:all .12s;}
+.nav-item:hover{background:var(--bg3);}
+.nav-item.active{background:var(--acc-l);color:var(--acc-d);font-weight:500;}
+.nav-icon{width:15px;text-align:center;font-size:14px;flex-shrink:0;}
+.sidebar-footer{padding:12px;border-top:1px solid var(--bdr);}
+.ava{width:32px;height:32px;border-radius:50%;background:var(--acc-l);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--acc-d);flex-shrink:0;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--bdr);padding:12px 20px;display:flex;align-items:center;flex-shrink:0;}
+.breadcrumb{font-size:12px;color:var(--txt2);}
+.breadcrumb b{color:var(--txt);font-weight:500;}
+.tb-right{margin-right:auto;display:flex;gap:8px;}
+.btn{font-family:inherit;font-size:13px;font-weight:500;padding:7px 15px;border-radius:var(--r);cursor:pointer;border:1px solid var(--bdr2);background:transparent;color:var(--txt);transition:all .12s;}
+.btn:hover{background:var(--bg3);}
+.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc);}
+.btn.primary:hover{opacity:.88;}
+.btn.primary:disabled{opacity:.4;cursor:default;}
+.btn.green{background:var(--grn);color:#fff;border-color:var(--grn);}
+.btn.sm{font-size:11px;padding:5px 11px;}
+.page{display:none;flex:1;overflow:hidden;flex-direction:column;}
+.page.active{display:flex;}
+.page-body{flex:1;overflow-y:auto;padding:20px;}
+.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r2);padding:16px;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.card-title{font-size:13px;font-weight:500;}
+.card-act{font-size:11px;color:var(--acc);background:none;border:none;cursor:pointer;}
+.metrics-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.metric{background:var(--bg3);border-radius:var(--r);padding:13px;}
+.m-label{font-size:11px;color:var(--txt2);margin-bottom:5px;}
+.m-val{font-size:20px;font-weight:500;}
+.m-chg{font-size:11px;margin-top:3px;}
+.up{color:var(--grn);}.down{color:var(--red);}
+.pill{display:inline-block;font-size:10px;font-weight:500;padding:2px 9px;border-radius:999px;}
+.pill.purple{background:var(--acc-l);color:var(--acc-d);}
+.pill.green{background:var(--grn-l);color:var(--grn);}
+.pill.gray{background:var(--bg3);color:var(--txt2);border:1px solid var(--bdr);}
+.two-col{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;}
+.field{margin-bottom:14px;}
+.field-label{font-size:12px;font-weight:500;color:var(--txt2);margin-bottom:5px;display:flex;gap:3px;}
+.req{color:#D85A30;}
+.hint{font-size:10px;color:var(--txt3);margin-top:3px;}
+.input{width:100%;background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--r);padding:9px 12px;font-size:13px;color:var(--txt);font-family:inherit;outline:none;transition:border-color .12s;}
+.input:focus{border-color:var(--acc);}
+textarea.input{resize:vertical;min-height:64px;line-height:1.7;}
+.two-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.radio-list{display:flex;flex-direction:column;gap:6px;}
+.radio-item{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--bdr);border-radius:var(--r);cursor:pointer;font-size:13px;transition:all .12s;}
+.radio-item:hover{background:var(--bg3);}
+.radio-item.sel{border-color:#7F77DD;background:var(--acc-l);}
+.rdot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--bdr2);flex-shrink:0;}
+.rdot.sel{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 3px #fff;}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{font-size:12px;padding:5px 12px;border:1px solid var(--bdr);border-radius:999px;cursor:pointer;color:var(--txt2);transition:all .12s;}
+.chip:hover{border-color:var(--acc);}
+.chip.sel{background:var(--acc-l);border-color:var(--acc);color:var(--acc-d);}
+.mod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.mod-card{border:1px solid var(--bdr);border-radius:var(--r);padding:12px;cursor:pointer;transition:all .12s;}
+.mod-card:hover{border-color:var(--acc);}
+.mod-card.sel{border-color:#7F77DD;border-width:1.5px;background:var(--acc-l);}
+.mod-icon{font-size:16px;margin-bottom:4px;}
+.mod-name{font-size:12px;font-weight:500;}
+.mod-name.sel{color:var(--acc-d);}
+.mod-desc{font-size:11px;color:var(--txt2);margin-top:2px;}
+.steps-layout{display:flex;flex:1;overflow:hidden;}
+.steps-side{width:210px;min-width:210px;background:var(--bg2);border-left:1px solid var(--bdr);padding:20px 14px;overflow-y:auto;}
+.step-item{display:flex;gap:10px;}
+.step-left{display:flex;flex-direction:column;align-items:center;}
+.step-circle{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;border:1px solid var(--bdr2);background:var(--bg3);color:var(--txt2);flex-shrink:0;}
+.step-circle.done{background:var(--grn-l);border-color:#5DCAA5;color:var(--grn);}
+.step-circle.active{background:var(--acc);border-color:var(--acc);color:#fff;}
+.step-line{width:1px;height:28px;background:var(--bdr);margin:3px 0;}
+.step-lbl{font-size:12px;font-weight:500;color:var(--txt2);padding-top:3px;}
+.step-lbl.on{color:var(--txt);}
+.step-sub{font-size:10px;color:var(--txt3);margin-top:2px;padding-bottom:16px;}
+.form-area{flex:1;overflow-y:auto;padding:24px 28px;}
+.step-title{font-size:16px;font-weight:500;margin-bottom:5px;}
+.step-desc{font-size:13px;color:var(--txt2);line-height:1.7;margin-bottom:18px;}
+.nav-row{display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--bdr);}
+.processing{display:none;position:fixed;inset:0;background:rgba(248,247,244,.96);z-index:100;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+.processing.show{display:flex;}
+.proc-icon{font-size:36px;animation:spin 1.5s linear infinite;display:inline-block;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.proc-title{font-size:16px;font-weight:500;}
+.proc-sub{font-size:13px;color:var(--txt2);}
+.prog-track{width:320px;height:4px;background:var(--bdr);border-radius:999px;overflow:hidden;}
+.prog-fill{height:4px;background:var(--acc);border-radius:999px;transition:width .3s;}
+.prog-label{font-size:12px;color:var(--txt2);}
+.out-layout{display:flex;flex:1;overflow:hidden;}
+.out-left{width:220px;min-width:220px;background:var(--bg2);border-left:1px solid var(--bdr);display:flex;flex-direction:column;}
+.out-panel-hdr{padding:12px 14px 10px;border-bottom:1px solid var(--bdr);}
+.out-tab{display:flex;align-items:center;gap:9px;padding:9px 11px;margin:2px 5px;border-radius:var(--r);cursor:pointer;transition:background .12s;}
+.out-tab:hover{background:var(--bg3);}
+.out-tab.active{background:var(--acc-l);}
+.tab-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.tab-name{font-size:12px;font-weight:500;color:var(--txt2);}
+.tab-name.on{color:var(--acc-d);}
+.tab-meta{font-size:10px;color:var(--txt2);margin-top:1px;}
+.tab-dot{width:7px;height:7px;border-radius:50%;margin-right:auto;flex-shrink:0;}
+.out-content{flex:1;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column;gap:12px;}
+.out-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.out-title{font-size:16px;font-weight:500;}
+.meta-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:5px;}
+.action-row{display:flex;gap:7px;flex-shrink:0;}
+.insight-list{display:flex;flex-direction:column;gap:7px;}
+.insight-item{display:flex;gap:9px;padding:9px;background:var(--bg3);border-radius:var(--r);}
+.ins-icon{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.ins-text{font-size:12px;line-height:1.7;flex:1;}
+.rec-list{display:flex;flex-direction:column;gap:7px;}
+.rec-item{display:flex;gap:9px;padding:9px 11px;border:1px solid var(--bdr);border-radius:var(--r);}
+.rec-num{width:22px;height:22px;border-radius:50%;background:var(--acc-l);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--acc-d);flex-shrink:0;margin-top:1px;}
+.rec-text{font-size:12px;line-height:1.7;}
+.rec-pri{font-size:11px;margin-top:2px;}
+.pri-h{color:var(--red);}.pri-m{color:var(--amb);}.pri-l{color:var(--grn);}
+.post-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.post-card{border:1px solid var(--bdr);border-radius:var(--r2);overflow:hidden;}
+.post-hdr{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bdr);}
+.post-platform{font-size:12px;font-weight:500;}
+.copy-btn{font-size:11px;font-family:inherit;background:transparent;border:1px solid var(--bdr);border-radius:5px;padding:3px 8px;cursor:pointer;color:var(--txt2);}
+.copy-btn:hover{background:var(--bg3);}
+.post-body{padding:12px;}
+.post-text{font-size:12px;line-height:1.8;white-space:pre-line;}
+.hash-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.hashtag{font-size:11px;font-weight:500;color:var(--acc);background:var(--acc-l);padding:2px 8px;border-radius:999px;}
+.ch-list{display:flex;flex-direction:column;gap:9px;}
+.ch-row{display:flex;align-items:center;gap:9px;}
+.ch-name{font-size:12px;color:var(--txt2);width:85px;flex-shrink:0;}
+.ch-bar{flex:1;height:6px;background:var(--bg3);border-radius:999px;overflow:hidden;}
+.ch-pct{font-size:12px;font-weight:500;width:32px;}
+.health-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.health-card{background:var(--bg3);border-radius:var(--r);padding:9px 11px;}
+.h-label{font-size:11px;color:var(--txt2);margin-bottom:3px;}
+.h-val{font-size:15px;font-weight:500;}
+.h-bar{height:4px;background:var(--bdr);border-radius:999px;margin-top:5px;overflow:hidden;}
+.summary-card{background:var(--bg3);border-radius:var(--r2);padding:14px;}
+.sum-title{font-size:10px;font-weight:600;color:var(--txt2);letter-spacing:.05em;text-transform:uppercase;margin-bottom:9px;}
+.sum-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--bdr);}
+.sum-row:last-child{border-bottom:none;}
+.sum-key{font-size:12px;color:var(--txt2);}
+.sum-val{font-size:12px;font-weight:500;}
+.pill-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;}
+.reports-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.rep-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r2);padding:14px;cursor:pointer;transition:all .12s;}
+.rep-card:hover{border-color:var(--bdr2);transform:translateY(-2px);}
+.rep-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.rep-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+
+.out-page-tab{padding:12px 18px;font-size:12px;font-weight:500;color:var(--txt2);cursor:pointer;border-bottom:2px solid transparent;transition:all .12s;white-space:nowrap;}
+.out-page-tab:hover{color:var(--txt);}
+.out-page-tab.active{color:var(--acc);border-bottom-color:var(--acc);}
+.out-full-page{display:none;flex:1;overflow-y:auto;}
+.out-full-page.active{display:block;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:99px;}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<style>
+.login-overlay{position:fixed;inset:0;background:#f8f7f4;z-index:9999;display:flex;align-items:center;justify-content:center;}
+.login-box{background:#fff;border:1px solid #e2dfd8;border-radius:16px;padding:40px;width:100%;max-width:380px;text-align:center;}
+.login-logo{font-size:18px;font-weight:600;color:#181816;margin-bottom:4px;}
+.login-sub{font-size:12px;color:#a8a5a0;margin-bottom:28px;}
+.login-field{text-align:right;margin-bottom:14px;}
+.login-field label{font-size:12px;font-weight:500;color:#6b6964;display:block;margin-bottom:5px;}
+.login-field input{width:100%;padding:10px 13px;border:1px solid #ccc9c2;border-radius:8px;font-size:13px;font-family:inherit;outline:none;transition:border-color .12s;}
+.login-field input:focus{border-color:#534AB7;}
+.login-btn{width:100%;padding:11px;background:#534AB7;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:500;font-family:inherit;cursor:pointer;margin-top:6px;transition:opacity .12s;}
+.login-btn:hover{opacity:.88;}
+.login-error{color:#993C1D;font-size:12px;margin-top:10px;display:none;}
+.login-users{margin-top:20px;border-top:1px solid #e2dfd8;padding-top:16px;}
+.login-users-title{font-size:11px;color:#a8a5a0;margin-bottom:10px;}
+.reg-link{font-size:12px;color:#534AB7;cursor:pointer;margin-top:14px;display:block;}
+</style>
+
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-logo">منصة ذكية</div>
+    <div class="login-sub">مدعومة بـ Claude AI</div>
+
+    <div id="loginForm">
+      <div class="login-field">
+        <label>اسم المستخدم</label>
+        <input type="text" id="loginUser" placeholder="أدخل اسم المستخدم"/>
+      </div>
+      <div class="login-field">
+        <label>كلمة المرور</label>
+        <input type="password" id="loginPass" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="login-btn" onclick="doLogin()">تسجيل الدخول</button>
+      <div class="login-error" id="loginError">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+      <span class="reg-link" onclick="showReg()">إنشاء حساب جديد ↗</span>
+    </div>
+
+    <div id="regForm" style="display:none;">
+      <div class="login-field">
+        <label>اسم المستخدم</label>
+        <input type="text" id="regUser" placeholder="اختر اسم مستخدم"/>
+      </div>
+      <div class="login-field">
+        <label>كلمة المرور</label>
+        <input type="password" id="regPass" placeholder="اختر كلمة مرور"/>
+      </div>
+      <div class="login-field">
+        <label>تأكيد كلمة المرور</label>
+        <input type="password" id="regPass2" placeholder="أعد كتابة كلمة المرور" onkeydown="if(event.key==='Enter')doReg()"/>
+      </div>
+      <button class="login-btn" onclick="doReg()">إنشاء الحساب</button>
+      <div class="login-error" id="regError"></div>
+      <span class="reg-link" onclick="showLogin()">← العودة لتسجيل الدخول</span>
+    </div>
+  
+  <!-- TOOLS HUB -->
+  <div class="page" id="page-tools">
+    <div class="topbar"><div class="breadcrumb"><b>🛠 أدواتي الذكية</b></div><div class="tb-right"><button class="btn primary" onclick="showPage('input',null)">+ إدخال جديد</button></div></div>
+    <div class="page-body">
+      <div style="margin-bottom:16px;"><div style="font-size:15px;font-weight:500;margin-bottom:4px;">الأدوات المتاحة</div><div style="font-size:12px;color:var(--txt2);">كل أداة تُبنى تلقائياً بناءً على بيانات شركتك</div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;">
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="showPage('crm',null)" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">👥</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">نظام CRM</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">إدارة العملاء والصفقات والمتابعات — مخصص لقطاعك ونشاطك</div>
+          <div style="margin-top:12px;"><span class="pill green">متاح</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="showPage('kpi',null)" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">📊</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">لوحة KPI</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">مؤشرات الأداء المخصصة لشركتك مع أهداف وتتبع شهري</div>
+          <div style="margin-top:12px;"><span class="pill green">متاح</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="showPage('plan',null)" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">📋</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">خطة العمل 90 يوم</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">خطة تنفيذية مفصّلة بناءً على توصيات الذكاء الاصطناعي</div>
+          <div style="margin-top:12px;"><span class="pill green">متاح</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="buildTool('competitors')" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">🔍</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">تحليل المنافسين</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">جدول مقارنة تفاعلي مع نقاط القوة والضعف لكل منافس</div>
+          <div style="margin-top:12px;"><span class="pill purple">إنشاء بالذكاء</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="buildTool('pricing')" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">💰</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">استراتيجية التسعير</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">توصيات تسعير مخصصة بناءً على السوق وهامش الربح</div>
+          <div style="margin-top:12px;"><span class="pill purple">إنشاء بالذكاء</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="buildTool('hiring')" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">🧑‍💼</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">خطة التوظيف</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">الأدوار المطلوبة والأولويات بناءً على حجم شركتك وأهدافها</div>
+          <div style="margin-top:12px;"><span class="pill purple">إنشاء بالذكاء</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRM PAGE -->
+  <div class="page" id="page-crm">
+    <div class="topbar"><div class="breadcrumb">الأدوات › <b>نظام CRM</b></div><div class="tb-right"><button class="btn" onclick="buildCRM()">🤖 توليد بالذكاء</button><button class="btn primary" onclick="addCRMClient()">+ إضافة عميل</button></div></div>
+    <div class="page-body" id="crmBody">
+      <div style="text-align:center;padding:50px;">
+        <div style="font-size:36px;margin-bottom:12px;">👥</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:8px;">نظام CRM مخصص لشركتك</div>
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:20px;">اضغط "توليد بالذكاء" لإنشاء نظام CRM مبني على بيانات شركتك تلقائياً</div>
+        <button class="btn primary" onclick="buildCRM()" style="padding:10px 24px;">🤖 توليد CRM بالذكاء الاصطناعي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI PAGE -->
+  <div class="page" id="page-kpi">
+    <div class="topbar"><div class="breadcrumb">الأدوات › <b>لوحة KPI</b></div><div class="tb-right"><button class="btn" onclick="buildKPI()">🤖 توليد بالذكاء</button></div></div>
+    <div class="page-body" id="kpiBody">
+      <div style="text-align:center;padding:50px;">
+        <div style="font-size:36px;margin-bottom:12px;">📊</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:8px;">لوحة KPI مخصصة لشركتك</div>
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:20px;">اضغط "توليد بالذكاء" لإنشاء مؤشرات أداء مبنية على قطاعك وبياناتك</div>
+        <button class="btn primary" onclick="buildKPI()" style="padding:10px 24px;">🤖 توليد KPI بالذكاء الاصطناعي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAN PAGE -->
+  <div class="page" id="page-plan">
+    <div class="topbar"><div class="breadcrumb">الأدوات › <b>خطة العمل 90 يوم</b></div><div class="tb-right"><button class="btn" onclick="buildPlan()">🤖 توليد بالذكاء</button></div></div>
+    <div class="page-body" id="planBody">
+      <div style="text-align:center;padding:50px;">
+        <div style="font-size:36px;margin-bottom:12px;">📋</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:8px;">خطة العمل التنفيذية</div>
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:20px;">اضغط "توليد بالذكاء" لإنشاء خطة 90 يوم مبنية على توصيات الذكاء الاصطناعي</div>
+        <button class="btn primary" onclick="buildPlan()" style="padding:10px 24px;">🤖 توليد الخطة بالذكاء الاصطناعي</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// Auth system
+function getUsers(){try{return JSON.parse(localStorage.getItem('sp_users')||'[]')}catch{return[]}}
+function saveUsers(u){localStorage.setItem('sp_users',JSON.stringify(u))}
+function getSession(){return localStorage.getItem('sp_session')}
+function setSession(u){localStorage.setItem('sp_session',u)}
+function clearSession(){localStorage.removeItem('sp_session')}
+
+// Check if already logged in
+window.addEventListener('DOMContentLoaded',()=>{
+  // Create default admin if no users exist
+  if(getUsers().length===0){
+    saveUsers([{username:'admin',password:'admin123'}])
+  }
+  const session=getSession()
+  if(session){
+    document.getElementById('loginOverlay').style.display='none'
+    // Update username display
+    const uname=document.querySelector('.user-name')
+    if(uname)uname.textContent=session
+  }
+})
+
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim()
+  const p=document.getElementById('loginPass').value
+  const users=getUsers()
+  const found=users.find(x=>x.username===u&&x.password===p)
+  if(found){
+    setSession(u)
+    document.getElementById('loginOverlay').style.display='none'
+    const uname=document.querySelector('.user-name')
+    if(uname)uname.textContent=u
+  } else {
+    document.getElementById('loginError').style.display='block'
+  }
+}
+
+function doReg(){
+  const u=document.getElementById('regUser').value.trim()
+  const p=document.getElementById('regPass').value
+  const p2=document.getElementById('regPass2').value
+  const errEl=document.getElementById('regError')
+  if(!u||u.length<3){errEl.textContent='اسم المستخدم يجب أن يكون 3 أحرف على الأقل';errEl.style.display='block';return}
+  if(p.length<6){errEl.textContent='كلمة المرور يجب أن تكون 6 أحرف على الأقل';errEl.style.display='block';return}
+  if(p!==p2){errEl.textContent='كلمتا المرور غير متطابقتين';errEl.style.display='block';return}
+  const users=getUsers()
+  if(users.find(x=>x.username===u)){errEl.textContent='اسم المستخدم مستخدم بالفعل';errEl.style.display='block';return}
+  users.push({username:u,password:p})
+  saveUsers(users)
+  setSession(u)
+  document.getElementById('loginOverlay').style.display='none'
+  const uname=document.querySelector('.user-name')
+  if(uname)uname.textContent=u
+}
+
+function showReg(){document.getElementById('loginForm').style.display='none';document.getElementById('regForm').style.display='block';document.getElementById('regError').style.display='none';}
+function showLogin(){document.getElementById('regForm').style.display='none';document.getElementById('loginForm').style.display='block';document.getElementById('loginError').style.display='none';}
+</script>
+
+<div class="app">
+<div class="processing" id="procOverlay">
+  <div class="proc-icon">⚙</div>
+  <div class="proc-title">جارٍ توليد المخرجات...</div>
+  <div class="proc-sub" id="procSub">الذكاء الاصطناعي يحلل بياناتك</div>
+  <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  <div class="prog-label" id="progLabel">0% مكتمل</div>
+</div>
+
+<div class="sidebar">
+  <div class="logo"><div class="logo-name">منصة ذكية</div><div class="logo-sub">مدعومة بـ Claude AI</div></div>
+  <div class="nav">
+    <div class="nav-sec">الرئيسية</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">◈</span>لوحة التحكم</div>
+    <div class="nav-item" onclick="showPage('input',this)"><span class="nav-icon">⊕</span>إدخال جديد</div>
+    <div class="nav-sec">المخرجات</div>
+    <div class="nav-item" onclick="showPage('reports',this)"><span class="nav-icon">▤</span>التقارير</div>
+    <div class="nav-item" onclick="showPage('outputs',this)"><span class="nav-icon">▦</span>لوحات التحليل</div>
+    <div class="nav-item" onclick="showPage('outputs',this)"><span class="nav-icon">✦</span>التسويق</div>
+    <div class="nav-sec">الأدوات الذكية</div>
+    <div class="nav-item" onclick="showPage('tools',this)"><span class="nav-icon">🛠</span>أدواتي</div>
+    <div class="nav-item" onclick="showPage('crm',this)"><span class="nav-icon">👥</span>نظام CRM</div>
+    <div class="nav-item" onclick="showPage('kpi',this)"><span class="nav-icon">📊</span>لوحة KPI</div>
+    <div class="nav-item" onclick="showPage('plan',this)"><span class="nav-icon">📋</span>خطة العمل</div>
+    <div class="nav-sec">الإعدادات</div>
+    <div class="nav-item" onclick="showPage('settings',this)"><span class="nav-icon">◌</span>الإعدادات</div>
+  </div>
+  <div class="sidebar-footer">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="ava">م ش</div>
+      <div><div style="font-size:12px;font-weight:500;">محمد الشريف</div><div style="font-size:10px;color:var(--txt3);">مدعوم بـ Claude</div></div><button onclick="clearSession();location.reload()" style="font-size:10px;background:none;border:none;color:#993C1D;cursor:pointer;margin-top:6px;font-family:inherit;">تسجيل الخروج ↩</button</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="page active" id="page-dashboard">
+    <div class="topbar"><div class="breadcrumb"><b>لوحة التحكم</b></div><div class="tb-right"><button class="btn primary" onclick="showPage('input',null)">+ إدخال جديد</button></div></div>
+    <div class="page-body">
+      <div class="metrics-row">
+        <div class="metric"><div class="m-label">مخرجات هذا الشهر</div><div class="m-val" id="totalOutputs">0</div><div class="m-chg up">ابدأ الآن</div></div>
+        <div class="metric"><div class="m-label">تقارير مكتملة</div><div class="m-val" id="totalReports">0</div><div class="m-chg">جاهز</div></div>
+        <div class="metric"><div class="m-label">محتوى تسويقي</div><div class="m-val" id="totalMarketing">0</div><div class="m-chg">جاهز</div></div>
+        <div class="metric"><div class="m-label">حالة API</div><div class="m-val" id="apiStatus" style="font-size:13px;">غير مفعّل</div><div class="m-chg" id="apiStatusSub" style="color:var(--red);">اذهب للإعدادات</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card"><div class="card-hdr"><span class="card-title">آخر المخرجات</span><button class="card-act" onclick="showPage('reports',null)">عرض الكل</button></div><div id="recentList"><div style="text-align:center;padding:28px;color:var(--txt2);font-size:13px;">لا توجد مخرجات بعد<br><span style="color:var(--acc);cursor:pointer;" onclick="showPage('input',null)">ابدأ إدخالاً جديداً ↗</span></div></div></div>
+        <div style="display:flex;flex-direction:column;gap:11px;">
+          <div class="card"><div class="card-hdr"><span class="card-title">البدء السريع</span></div>
+            <div class="mod-grid" style="margin-bottom:10px;">
+              <div class="mod-card" onclick="showPage('input',null)" style="text-align:center;padding:12px 8px;"><div class="mod-icon">▤</div><div class="mod-name" style="font-size:11px;">تقرير إداري</div></div>
+              <div class="mod-card" onclick="showPage('input',null)" style="text-align:center;padding:12px 8px;"><div class="mod-icon">✦</div><div class="mod-name" style="font-size:11px;">محتوى تسويقي</div></div>
+              <div class="mod-card" onclick="showPage('input',null)" style="text-align:center;padding:12px 8px;"><div class="mod-icon">▦</div><div class="mod-name" style="font-size:11px;">لوحة تحليل</div></div>
+              <div class="mod-card" onclick="showPage('input',null)" style="text-align:center;padding:12px 8px;"><div class="mod-icon">◉</div><div class="mod-name" style="font-size:11px;">دراسة تحليلية</div></div>
+            </div>
+            <button class="btn primary" style="width:100%;" onclick="showPage('input',null)">بدء إدخال جديد ↗</button>
+          </div>
+          <div class="card" style="background:var(--acc-l);border-color:#7F77DD;"><div style="font-size:13px;font-weight:500;color:var(--acc-d);margin-bottom:7px;">🔑 إعداد API Key</div><div style="font-size:12px;color:var(--acc-d);line-height:1.7;margin-bottom:10px;">أضف مفتاحك لتفعيل الذكاء الاصطناعي.</div><button class="btn primary" style="width:100%;" onclick="showPage('settings',null)">⚙ إضافة API Key</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-settings">
+    <div class="topbar"><div class="breadcrumb"><b>الإعدادات</b></div></div>
+    <div class="page-body" style="max-width:560px;">
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-hdr"><span class="card-title">🔑 Anthropic API Key</span></div>
+        <p style="font-size:13px;color:var(--txt2);line-height:1.8;margin-bottom:14px;">أدخل مفتاح API من <b>console.anthropic.com</b> — يُحفظ في متصفحك فقط.</p>
+        <div class="field"><div class="field-label">API Key</div><input class="input" id="apiKeyInput" type="password" placeholder="sk-ant-api03-..."/><div class="hint">يبدأ بـ sk-ant-api03-</div></div>
+        <div style="display:flex;gap:8px;"><button class="btn primary" onclick="saveKey()">✓ حفظ المفتاح</button><button class="btn" onclick="clearKey()">حذف</button></div>
+        <div id="keyMsg" style="margin-top:10px;font-size:13px;"></div>
+      </div>
+      <div class="card"><div class="card-hdr"><span class="card-title">كيف تحصل على المفتاح؟</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:10px;font-size:13px;"><div style="width:22px;height:22px;border-radius:50%;background:var(--acc-l);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--acc-d);flex-shrink:0;">1</div><div>اذهب إلى <b>console.anthropic.com</b></div></div>
+          <div style="display:flex;gap:10px;font-size:13px;"><div style="width:22px;height:22px;border-radius:50%;background:var(--acc-l);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--acc-d);flex-shrink:0;">2</div><div>اشترِ رصيداً بـ <b>$5</b></div></div>
+          <div style="display:flex;gap:10px;font-size:13px;"><div style="width:22px;height:22px;border-radius:50%;background:var(--acc-l);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--acc-d);flex-shrink:0;">3</div><div>اضغط <b>API Keys → Create Key</b> وانسخ المفتاح</div></div>
+          <div style="display:flex;gap:10px;font-size:13px;"><div style="width:22px;height:22px;border-radius:50%;background:var(--acc-l);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--acc-d);flex-shrink:0;">4</div><div>الصقه أعلاه واضغط <b>حفظ المفتاح</b></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-input">
+    <div class="topbar"><div class="breadcrumb">الرئيسية › <b>إدخال جديد</b></div><div class="tb-right"><button class="btn" onclick="showPage('dashboard',null)">إلغاء</button></div></div>
+    <div class="steps-layout">
+      <div class="steps-side">
+        <div class="step-item"><div class="step-left"><div class="step-circle done" id="sc0">✓</div><div class="step-line"></div></div><div><div class="step-lbl on" id="sl0">معلومات النشاط</div><div class="step-sub">نوع الشركة</div></div></div>
+        <div class="step-item"><div class="step-left"><div class="step-circle active" id="sc1">2</div><div class="step-line"></div></div><div><div class="step-lbl on" id="sl1">البيانات والأرقام</div><div class="step-sub">بيانات مالية</div></div></div>
+        <div class="step-item"><div class="step-left"><div class="step-circle" id="sc2">3</div><div class="step-line"></div></div><div><div class="step-lbl" id="sl2">اختيار المخرجات</div><div class="step-sub">ماذا تريد؟</div></div></div>
+        <div class="step-item"><div class="step-left"><div class="step-circle" id="sc3">4</div></div><div><div class="step-lbl" id="sl3">مراجعة وإرسال</div><div class="step-sub">تأكيد</div></div></div>
+      </div>
+      <div class="form-area" id="formArea"></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-outputs">
+    <div class="topbar">
+      <div class="breadcrumb">المخرجات › <b id="outBreadcrumb">النتائج</b></div>
+      <div class="tb-right">
+        <button class="btn" onclick="showPage('input',null)">+ طلب جديد</button>
+        <button class="btn green">⬇ تصدير</button>
+      </div>
+    </div>
+    <!-- Output type tabs -->
+    <div style="background:var(--bg2);border-bottom:1px solid var(--bdr);padding:0 20px;display:flex;gap:4px;flex-shrink:0;">
+      <div id="tab-report" class="out-page-tab active" onclick="switchOutPage('report')">▤ التقرير الإداري</div>
+      <div id="tab-dashboard" class="out-page-tab" onclick="switchOutPage('dashboard')">▦ لوحة التحليل</div>
+      <div id="tab-marketing" class="out-page-tab" onclick="switchOutPage('marketing')">✦ المحتوى التسويقي</div>
+      <div id="tab-study" class="out-page-tab" onclick="switchOutPage('study')">◉ الدراسة التحليلية</div>
+    </div>
+    <!-- Each output as its own full page -->
+    <div class="out-full-page active" id="outpage-report"><div class="out-content" id="outContent-report"><div style="text-align:center;padding:60px;color:var(--txt2);font-size:13px;">لم يتم توليد هذا التقرير بعد<br><span style="color:var(--acc);cursor:pointer;margin-top:8px;display:inline-block;" onclick="showPage('input',null)">ابدأ إدخالاً جديداً ↗</span></div></div></div>
+    <div class="out-full-page" id="outpage-dashboard"><div class="out-content" id="outContent-dashboard"><div style="text-align:center;padding:60px;color:var(--txt2);font-size:13px;">لم يتم توليد لوحة التحليل بعد<br><span style="color:var(--acc);cursor:pointer;margin-top:8px;display:inline-block;" onclick="showPage('input',null)">ابدأ إدخالاً جديداً ↗</span></div></div></div>
+    <div class="out-full-page" id="outpage-marketing"><div class="out-content" id="outContent-marketing"><div style="text-align:center;padding:60px;color:var(--txt2);font-size:13px;">لم يتم توليد المحتوى التسويقي بعد<br><span style="color:var(--acc);cursor:pointer;margin-top:8px;display:inline-block;" onclick="showPage('input',null)">ابدأ إدخالاً جديداً ↗</span></div></div></div>
+    <div class="out-full-page" id="outpage-study"><div class="out-content" id="outContent-study"><div style="text-align:center;padding:60px;color:var(--txt2);font-size:13px;">لم يتم توليد الدراسة التحليلية بعد<br><span style="color:var(--acc);cursor:pointer;margin-top:8px;display:inline-block;" onclick="showPage('input',null)">ابدأ إدخالاً جديداً ↗</span></div></div></div>
+  </div>
+
+  <div class="page" id="page-reports">
+    <div class="topbar"><div class="breadcrumb">المخرجات › <b>جميع التقارير</b></div><div class="tb-right"><button class="btn primary" onclick="showPage('input',null)">+ إدخال جديد</button></div></div>
+    <div class="page-body"><div class="reports-grid" id="reportsGrid"><div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--txt2);">لا توجد تقارير — <span style="color:var(--acc);cursor:pointer;" onclick="showPage('input',null)">ابدأ الآن</span></div></div></div>
+  </div>
+
+
+  <!-- TOOLS HUB -->
+  <div class="page" id="page-tools">
+    <div class="topbar"><div class="breadcrumb"><b>🛠 أدواتي الذكية</b></div><div class="tb-right"><button class="btn primary" onclick="showPage('input',null)">+ إدخال جديد</button></div></div>
+    <div class="page-body">
+      <div style="margin-bottom:16px;"><div style="font-size:15px;font-weight:500;margin-bottom:4px;">الأدوات المتاحة</div><div style="font-size:12px;color:var(--txt2);">كل أداة تُبنى تلقائياً بناءً على بيانات شركتك</div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;">
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="showPage('crm',null)" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">👥</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">نظام CRM</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">إدارة العملاء والصفقات والمتابعات — مخصص لقطاعك ونشاطك</div>
+          <div style="margin-top:12px;"><span class="pill green">متاح</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="showPage('kpi',null)" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">📊</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">لوحة KPI</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">مؤشرات الأداء المخصصة لشركتك مع أهداف وتتبع شهري</div>
+          <div style="margin-top:12px;"><span class="pill green">متاح</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="showPage('plan',null)" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">📋</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">خطة العمل 90 يوم</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">خطة تنفيذية مفصّلة بناءً على توصيات الذكاء الاصطناعي</div>
+          <div style="margin-top:12px;"><span class="pill green">متاح</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="buildTool('competitors')" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">🔍</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">تحليل المنافسين</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">جدول مقارنة تفاعلي مع نقاط القوة والضعف لكل منافس</div>
+          <div style="margin-top:12px;"><span class="pill purple">إنشاء بالذكاء</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="buildTool('pricing')" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">💰</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">استراتيجية التسعير</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">توصيات تسعير مخصصة بناءً على السوق وهامش الربح</div>
+          <div style="margin-top:12px;"><span class="pill purple">إنشاء بالذكاء</span></div>
+        </div>
+        <div class="card" style="cursor:pointer;transition:all .12s;" onclick="buildTool('hiring')" onmouseover="this.style.borderColor='var(--acc)'" onmouseout="this.style.borderColor='var(--bdr)'">
+          <div style="font-size:28px;margin-bottom:10px;">🧑‍💼</div>
+          <div style="font-size:14px;font-weight:500;margin-bottom:5px;">خطة التوظيف</div>
+          <div style="font-size:12px;color:var(--txt2);line-height:1.7;">الأدوار المطلوبة والأولويات بناءً على حجم شركتك وأهدافها</div>
+          <div style="margin-top:12px;"><span class="pill purple">إنشاء بالذكاء</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRM PAGE -->
+  <div class="page" id="page-crm">
+    <div class="topbar"><div class="breadcrumb">الأدوات › <b>نظام CRM</b></div><div class="tb-right"><button class="btn" onclick="buildCRM()">🤖 توليد بالذكاء</button><button class="btn primary" onclick="addCRMClient()">+ إضافة عميل</button></div></div>
+    <div class="page-body" id="crmBody">
+      <div style="text-align:center;padding:50px;">
+        <div style="font-size:36px;margin-bottom:12px;">👥</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:8px;">نظام CRM مخصص لشركتك</div>
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:20px;">اضغط "توليد بالذكاء" لإنشاء نظام CRM مبني على بيانات شركتك تلقائياً</div>
+        <button class="btn primary" onclick="buildCRM()" style="padding:10px 24px;">🤖 توليد CRM بالذكاء الاصطناعي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI PAGE -->
+  <div class="page" id="page-kpi">
+    <div class="topbar"><div class="breadcrumb">الأدوات › <b>لوحة KPI</b></div><div class="tb-right"><button class="btn" onclick="buildKPI()">🤖 توليد بالذكاء</button></div></div>
+    <div class="page-body" id="kpiBody">
+      <div style="text-align:center;padding:50px;">
+        <div style="font-size:36px;margin-bottom:12px;">📊</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:8px;">لوحة KPI مخصصة لشركتك</div>
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:20px;">اضغط "توليد بالذكاء" لإنشاء مؤشرات أداء مبنية على قطاعك وبياناتك</div>
+        <button class="btn primary" onclick="buildKPI()" style="padding:10px 24px;">🤖 توليد KPI بالذكاء الاصطناعي</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAN PAGE -->
+  <div class="page" id="page-plan">
+    <div class="topbar"><div class="breadcrumb">الأدوات › <b>خطة العمل 90 يوم</b></div><div class="tb-right"><button class="btn" onclick="buildPlan()">🤖 توليد بالذكاء</button></div></div>
+    <div class="page-body" id="planBody">
+      <div style="text-align:center;padding:50px;">
+        <div style="font-size:36px;margin-bottom:12px;">📋</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:8px;">خطة العمل التنفيذية</div>
+        <div style="font-size:12px;color:var(--txt2);margin-bottom:20px;">اضغط "توليد بالذكاء" لإنشاء خطة 90 يوم مبنية على توصيات الذكاء الاصطناعي</div>
+        <button class="btn primary" onclick="buildPlan()" style="padding:10px 24px;">🤖 توليد الخطة بالذكاء الاصطناعي</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+let step=1,fd={companyName:'',sector:'',size:'',description:'',period:'آخر 6 أشهر',revenue:'',orders:'',avgOrder:'',returnRate:'',competitors:'',modules:['report','marketing'],language:'arabic',detailLevel:'full'},subs=[],activeTab='report'
+function showPage(id,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active');if(id==='input')renderStep(step);if(id==='settings'){const k=localStorage.getItem('ant_key')||'';document.getElementById('apiKeyInput').value=k}if(id==='dashboard')updateDash()}
+function updateDash(){const total=subs.reduce((a,s)=>a+Object.keys(s.results).length,0),reports=subs.reduce((a,s)=>a+(s.results.report?1:0),0),mkt=subs.reduce((a,s)=>a+(s.results.marketing?1:0),0);document.getElementById('totalOutputs').textContent=total;document.getElementById('totalReports').textContent=reports;document.getElementById('totalMarketing').textContent=mkt;const hk=!!localStorage.getItem('ant_key');document.getElementById('apiStatus').textContent=hk?'✓ مفعّل':'غير مفعّل';document.getElementById('apiStatus').style.color=hk?'var(--grn)':'var(--red)';document.getElementById('apiStatusSub').textContent=hk?'جاهز للإنتاج':'اذهب للإعدادات';document.getElementById('apiStatusSub').style.color=hk?'var(--grn)':'var(--red)';if(!subs.length)return;const icons={report:'▤',dashboard:'▦',marketing:'✦',study:'◉'},bgs={report:'#EEEDFE',dashboard:'#E1F5EE',marketing:'#FBEAF0',study:'#FAECE7'},labels={report:'تقرير إداري',dashboard:'لوحة تحليل',marketing:'محتوى تسويقي',study:'دراسة تحليلية'};let h='<div style="display:flex;flex-direction:column;gap:7px;">';subs.slice(-3).reverse().forEach(s=>{Object.keys(s.results).forEach(k=>{h+=`<div style="display:flex;align-items:center;gap:9px;padding:8px 9px;background:var(--bg3);border-radius:var(--r);cursor:pointer;" onclick="viewSub(${s.id},'${k}')"><div style="width:28px;height:28px;border-radius:7px;background:${bgs[k]};display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;">${icons[k]}</div><div style="flex:1;min-width:0;"><div style="font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${labels[k]} — ${s.formData.companyName}</div><div style="font-size:11px;color:var(--txt2);">مكتمل ✓</div></div><span class="pill green">✓</span></div>`})});document.getElementById('recentList').innerHTML=h+'</div>'}
+function saveKey(){const v=document.getElementById('apiKeyInput').value.trim();if(!v.startsWith('sk-ant-')){document.getElementById('keyMsg').innerHTML='<span style="color:var(--red);">⚠ المفتاح يجب أن يبدأ بـ sk-ant-</span>';return}localStorage.setItem('ant_key',v);document.getElementById('keyMsg').innerHTML='<span style="color:var(--grn);">✓ تم حفظ المفتاح! يمكنك الآن استخدام المنصة.</span>';updateDash()}
+function clearKey(){localStorage.removeItem('ant_key');document.getElementById('apiKeyInput').value='';document.getElementById('keyMsg').innerHTML='<span style="color:var(--txt2);">تم الحذف.</span>';updateDash()}
+function goStep(n){if(step===1)ss1();if(step===2)ss2();step=n;document.querySelectorAll('[id^=sc]').forEach((c,i)=>{c.className='step-circle'+(i<n?' done':i===n?' active':'');c.textContent=i<n?'✓':i+1});document.querySelectorAll('[id^=sl]').forEach((l,i)=>{l.className='step-lbl'+(i<=n?' on':'')});renderStep(n)}
+function renderStep(n){const a=document.getElementById('formArea');if(n===1)a.innerHTML=s1();if(n===2)a.innerHTML=s2();if(n===3)a.innerHTML=s3();if(n===4)a.innerHTML=s4()}
+function s1(){const secs=['تجارة إلكترونية','مطاعم وأغذية','خدمات احترافية','تقنية وبرمجيات','عقارات','صحة وعافية','تعليم وتدريب','أخرى'],sizes=['أقل من 10 موظفين','10–50 موظف','50–200 موظف','أكثر من 200 موظف'],periods=['الربع الأول 2026','آخر 6 أشهر','السنة المالية 2025'];return`<div class="step-title">معلومات النشاط التجاري</div><div class="step-desc">أخبرنا عن شركتك لتوليد مخرجات مخصصة.</div><div class="field"><div class="field-label">اسم الشركة <span class="req">*</span></div><input class="input" id="fn" value="${fd.companyName}" placeholder="مثال: متجر الأناقة العصرية"/></div><div class="two-fields"><div class="field"><div class="field-label">القطاع <span class="req">*</span></div><div class="chip-row">${secs.map(s=>`<div class="chip${fd.sector===s?' sel':''}" onclick="pc('sector','${s}',this)">${s}</div>`).join('')}</div></div><div class="field"><div class="field-label">حجم الشركة</div><div class="radio-list">${sizes.map(s=>`<div class="radio-item${fd.size===s?' sel':''}" onclick="pr('size','${s}',this)"><div class="rdot${fd.size===s?' sel':''}"></div><span>${s}</span></div>`).join('')}</div></div></div><div class="field"><div class="field-label">وصف موجز</div><textarea class="input" id="fdesc" placeholder="صف نشاطك...">${fd.description}</textarea></div><div class="field"><div class="field-label">الفترة الزمنية <span class="req">*</span></div><div class="radio-list">${periods.map(p=>`<div class="radio-item${fd.period===p?' sel':''}" onclick="pr('period','${p}',this)"><div class="rdot${fd.period===p?' sel':''}"></div><span>${p}</span></div>`).join('')}</div></div><div class="nav-row"><button class="btn primary" onclick="ss1();goStep(2)">التالي ←</button></div>`}
+function s2(){return`<div class="step-title">البيانات والأرقام</div><div class="step-desc">أدخل بياناتك المالية الرئيسية.</div><div class="two-fields"><div class="field"><div class="field-label">إجمالي الإيرادات (ريال)</div><input class="input" id="fr" type="number" value="${fd.revenue}" placeholder="485000"/></div><div class="field"><div class="field-label">عدد الطلبات</div><input class="input" id="fo" type="number" value="${fd.orders}" placeholder="1240"/></div></div><div class="two-fields"><div class="field"><div class="field-label">متوسط قيمة الطلب (ريال)</div><input class="input" id="fa" type="number" value="${fd.avgOrder}" placeholder="391"/></div><div class="field"><div class="field-label">نسبة الإرجاع ٪</div><input class="input" id="frt" type="number" value="${fd.returnRate}" placeholder="8.3"/></div></div><div class="field"><div class="field-label">المنافسون (اختياري)</div><input class="input" id="fc" value="${fd.competitors}" placeholder="أسماء مفصولة بفاصلة..."/></div><div class="nav-row"><button class="btn primary" onclick="ss2();goStep(3)">التالي ←</button><button class="btn" onclick="goStep(1)">→ السابق</button></div>`}
+function s3(){const mods=[{key:'report',icon:'▤',label:'التقرير الإداري',desc:'تقرير شامل مع توصيات'},{key:'dashboard',icon:'▦',label:'لوحة التحليل',desc:'مؤشرات KPI'},{key:'marketing',icon:'✦',label:'المحتوى التسويقي',desc:'منشورات وإعلانات'},{key:'study',icon:'◉',label:'الدراسة التحليلية',desc:'تحليل سوق ومنافسين'}];return`<div class="step-title">اختيار المخرجات</div><div class="step-desc">حدد ما تريد توليده.</div><div class="field"><div class="field-label">وحدات الإنتاج <span class="req">*</span></div><div class="mod-grid">${mods.map(m=>`<div class="mod-card${fd.modules.includes(m.key)?' sel':''}" onclick="tm('${m.key}',this)"><div class="mod-icon">${m.icon}</div><div class="mod-name${fd.modules.includes(m.key)?' sel':''}">${m.label}</div><div class="mod-desc">${m.desc}</div></div>`).join('')}</div></div><div class="field"><div class="field-label">لغة المخرجات</div><div class="radio-list" style="flex-direction:row;gap:7px;">${[['arabic','عربي'],['english','English'],['both','ثنائي']].map(([v,l])=>`<div class="radio-item${fd.language===v?' sel':''}" style="flex:1;" onclick="pr('language','${v}',this)"><div class="rdot${fd.language===v?' sel':''}"></div><span>${l}</span></div>`).join('')}</div></div><div class="field"><div class="field-label">مستوى التفاصيل</div><div class="radio-list">${[['summary','ملخص تنفيذي','2-4 صفحات'],['full','تقرير شامل','تحليل مفصل'],['extended','موسع','للمستثمرين']].map(([v,l,s])=>`<div class="radio-item${fd.detailLevel===v?' sel':''}" onclick="pr('detailLevel','${v}',this)"><div class="rdot${fd.detailLevel===v?' sel':''}"></div><div><div>${l}</div><div style="font-size:11px;color:var(--txt2);">${s}</div></div></div>`).join('')}</div></div><div class="nav-row"><button class="btn primary" onclick="goStep(4)">مراجعة وإرسال ←</button><button class="btn" onclick="goStep(2)">→ السابق</button></div>`}
+function s4(){const ml={report:'التقرير الإداري',dashboard:'لوحة التحليل',marketing:'المحتوى التسويقي',study:'الدراسة التحليلية'},mt={report:'~2 دقيقة',dashboard:'~1 دقيقة',marketing:'~2 دقيقة',study:'~3 دقائق'},hk=!!localStorage.getItem('ant_key');return`<div class="step-title">مراجعة وإرسال</div><div class="step-desc">تأكد من المعلومات قبل الإرسال.</div>${!hk?`<div style="background:var(--red-l);border:1px solid #E8A090;border-radius:var(--r);padding:11px 14px;font-size:13px;color:var(--red);margin-bottom:13px;">⚠ لم يتم إدخال API Key — <span style="cursor:pointer;text-decoration:underline;font-weight:500;" onclick="showPage('settings',null)">اضغط هنا لإضافته</span></div>`:''}<div class="summary-card"><div class="sum-title">ملخص الطلب</div><div class="sum-row"><span class="sum-key">الشركة</span><span class="sum-val">${fd.companyName||'—'}</span></div><div class="sum-row"><span class="sum-key">القطاع</span><span class="sum-val">${fd.sector||'—'}</span></div><div class="sum-row"><span class="sum-key">الفترة</span><span class="sum-val">${fd.period}</span></div><div class="sum-row"><span class="sum-key">الإيرادات</span><span class="sum-val">${fd.revenue?Number(fd.revenue).toLocaleString()+' ريال':'—'}</span></div><div class="sum-row"><span class="sum-key">اللغة</span><span class="sum-val">${fd.language==='arabic'?'عربي':fd.language==='english'?'English':'ثنائي'}</span></div><div class="sum-row"><span class="sum-key">المخرجات</span></div><div class="pill-row">${fd.modules.map(m=>`<span class="pill purple">${ml[m]}</span>`).join('')}</div></div><div class="summary-card" style="margin-top:10px;"><div class="sum-title">وقت المعالجة المتوقع</div>${fd.modules.map(m=>`<div class="sum-row"><span class="sum-key">${ml[m]}</span><span class="sum-val" style="color:var(--grn);">${mt[m]}</span></div>`).join('')}</div><div class="nav-row"><button class="btn primary" onclick="submitForm()" ${!hk?'disabled':''}>بدء التوليد ↗</button><button class="btn" onclick="goStep(3)">→ تعديل</button>${!hk?`<button class="btn primary" onclick="showPage('settings',null)">⚙ إضافة API Key</button>`:''}</div>`}
+function ss1(){var n=document.getElementById('fn');var d=document.getElementById('fdesc');if(n)fd.companyName=n.value.trim();if(d)fd.description=d.value.trim();console.log('Saved company:',fd.companyName)}
+function ss2(){var r=document.getElementById('fr');var o=document.getElementById('fo');var a=document.getElementById('fa');var rt=document.getElementById('frt');var c=document.getElementById('fc');if(r)fd.revenue=r.value;if(o)fd.orders=o.value;if(a)fd.avgOrder=a.value;if(rt)fd.returnRate=rt.value;if(c)fd.competitors=c.value}
+function saveCurrentStep(){if(step===1)ss1();if(step===2)ss2()}
+function pc(k,v,el){fd[k]=v;el.closest('.chip-row').querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel')}
+function pr(k,v,el){fd[k]=v;el.closest('.radio-list').querySelectorAll('.radio-item').forEach(r=>{r.classList.remove('sel');r.querySelector('.rdot').classList.remove('sel')});el.classList.add('sel');el.querySelector('.rdot').classList.add('sel')}
+function tm(k,el){const i=fd.modules.indexOf(k);if(i>-1)fd.modules.splice(i,1);else fd.modules.push(k);el.classList.toggle('sel');el.querySelector('.mod-name').classList.toggle('sel')}
+async function submitForm(){ss1();ss2();var _n=document.getElementById('fn');if(_n&&_n.value.trim())fd.companyName=_n.value.trim();if(!fd.companyName||fd.companyName.trim()===''){alert('يرجى العودة للخطوة الأولى وإدخال اسم الشركة');goStep(1);return}if(!fd.modules.length){alert('اختر وحدة واحدة على الأقل');goStep(3);return}const key=localStorage.getItem('ant_key');if(!key){alert('يرجى إضافة API Key أولاً');showPage('settings',null);return}document.getElementById('procOverlay').classList.add('show');const results={},steps=[];if(fd.modules.includes('report'))steps.push({key:'report',label:'توليد التقرير الإداري...'});if(fd.modules.includes('dashboard'))steps.push({key:'dashboard',label:'إنشاء لوحة التحليل...'});if(fd.modules.includes('marketing'))steps.push({key:'marketing',label:'توليد المحتوى التسويقي...'});if(fd.modules.includes('study'))steps.push({key:'study',label:'إنشاء الدراسة التحليلية...'});const t0=Date.now();try{for(let i=0;i<steps.length;i++){const s=steps[i];setProg(Math.round((i/steps.length)*85),s.label);results[s.key]=await callAI(s.key,key);setProg(Math.round(((i+1)/steps.length)*90),s.label+' ✓')}setProg(100,'مكتمل! 🎉');await new Promise(r=>setTimeout(r,600));const elapsed=Math.round((Date.now()-t0)/1000),sub={id:Date.now(),formData:{...fd},results,elapsed};subs.push(sub);addReport(sub);document.getElementById('procOverlay').classList.remove('show');step=1;goStep(1);showOutputsPage(sub)}catch(e){document.getElementById('procOverlay').classList.remove('show');alert('خطأ: '+e.message)}}
+function setProg(v,l){document.getElementById('progFill').style.width=v+'%';document.getElementById('progLabel').textContent=v+'% مكتمل';document.getElementById('procSub').textContent=l}
+async function callAI(type,key){const p={report:`أنت محلل أعمال خليجي. ولّد تقريراً إدارياً بالعربية. أرجع JSON فقط بدون markdown.\nبيانات: الاسم=${fd.companyName}, القطاع=${fd.sector}, الإيرادات=${fd.revenue}, الطلبات=${fd.orders}, الفترة=${fd.period}\n{"summary":"ملخص 3 جمل","metrics":[{"label":"...","value":"...","change":"...","changeType":"up"}],"insights":[{"type":"opportunity","text":"...","tag":"فرصة"}],"recommendations":[{"rank":1,"text":"...","priority":"high"}]}`,dashboard:`أنت محلل KPI. أرجع JSON فقط.\nبيانات: ${fd.companyName}, ${fd.sector}, إيرادات=${fd.revenue}\n{"kpis":[{"label":"...","value":"...","change":"...","changeType":"up"}],"channels":[{"name":"...","percentage":40,"color":"#534AB7"}],"healthMetrics":[{"label":"...","value":"...","barPercentage":75,"color":"#1D9E75"}]}`,marketing:`أنت خبير تسويق رقمي خليجي. أرجع JSON فقط.\nالشركة: ${fd.companyName}, القطاع: ${fd.sector}\n{"posts":[{"platform":"إنستجرام","type":"منشور","content":"...","hashtags":["#..."]},{"platform":"سناب شات","type":"قصة","content":"...","hashtags":["#..."]},{"platform":"تويتر X","type":"تغريدة","content":"...","hashtags":["#..."]},{"platform":"جوجل","type":"إعلان","headline":"...","content":"...","hashtags":[]}],"schedule":{"bestDays":"...","bestTimes":"...","audience":"..."}}`,study:`أنت محلل سوق. أرجع JSON فقط.\nالشركة: ${fd.companyName}, القطاع: ${fd.sector}\n{"marketSize":"...","growthRate":"...","targetAudience":"...","opportunities":["...","...","..."],"threats":["...","..."],"recommendations":["...","...","..."]}`};const r=await fetch('https://dark-fire-ce6a.engineer-raid-hamawi.workers.dev',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:2000,messages:[{role:'user',content:p[type]}]})});if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'خطأ في الاتصال')}const d=await r.json(),text=d.content?.[0]?.text||'';try{return JSON.parse(text.replace(/```json|```/g,'').trim())}catch{throw new Error('خطأ في معالجة الاستجابة')}}
+function showOutputsPage(sub){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-outputs').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('outBreadcrumb').textContent=sub.formData.companyName;
+  // Render each output into its own page
+  const types=['report','dashboard','marketing','study'];
+  types.forEach(type=>{
+    const el=document.getElementById('outContent-'+type);
+    if(el && sub.results[type]){
+      if(type==='report')el.innerHTML=rReport(sub.results[type]);
+      else if(type==='dashboard')el.innerHTML=rDash(sub.results[type]);
+      else if(type==='marketing')el.innerHTML=rMkt(sub.results[type]);
+      else if(type==='study')el.innerHTML=rStudy(sub.results[type]);
+      // Show tab as available
+      const tab=document.getElementById('tab-'+type);
+      if(tab){tab.style.opacity='1';}
+    } else {
+      const tab=document.getElementById('tab-'+type);
+      if(tab){tab.style.opacity='0.4';}
+    }
+  });
+  // Show first available tab
+  const firstAvail=Object.keys(sub.results)[0];
+  if(firstAvail) switchOutPage(firstAvail);
+}
+function switchOutPage(type){
+  document.querySelectorAll('.out-page-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.out-full-page').forEach(p=>p.classList.remove('active'));
+  const tab=document.getElementById('tab-'+type);
+  const page=document.getElementById('outpage-'+type);
+  if(tab)tab.classList.add('active');
+  if(page)page.classList.add('active');
+  activeTab=type;
+}
+function renderOut(data,type){const el=document.getElementById('outContent-'+type)||document.getElementById('outContent');if(!el)return;if(type==='report')el.innerHTML=rReport(data);else if(type==='dashboard')el.innerHTML=rDash(data);else if(type==='marketing')el.innerHTML=rMkt(data);else if(type==='study')el.innerHTML=rStudy(data)}
+function rReport(d){
+  const ic={opportunity:{bg:'#E1F5EE',c:'#085041',i:'▲'},warning:{bg:'#FAEEDA',c:'#633806',i:'!'},info:{bg:'#EEEDFE',c:'#3C3489',i:'★'}};
+  const html=`<div class="out-hdr"><div><div class="out-title">التقرير الإداري الشامل</div><div class="meta-row"><span class="pill green">مكتمل</span><span class="pill gray">تقرير شامل</span></div></div><div class="action-row"><button class="btn sm" onclick="regenOutput('report')" id="regen-report">🔄 إعادة توليد</button><button class="btn sm primary">⬇ PDF</button></div></div>
+  <div style="background:var(--bg3);border-radius:var(--r);padding:12px;font-size:12px;color:var(--txt2);line-height:1.8;">${d.summary||''}</div>
+  <div class="metrics-row">${(d.metrics||[]).map(m=>`<div class="metric"><div class="m-label">${m.label}</div><div class="m-val">${m.value}</div><div class="m-chg ${m.changeType==='up'?'up':'down'}">▲ ${m.change}</div></div>`).join('')}</div>
+  <div class="two-col">
+    <div class="card"><div class="card-hdr"><span class="card-title">📊 المبيعات الشهرية</span></div><canvas id="barChart"></canvas></div>
+    <div class="card"><div class="card-hdr"><span class="card-title">🥧 توزيع الفئات</span></div><canvas id="pieChart"></canvas></div>
+  </div>
+  <div class="card"><div class="card-hdr"><span class="card-title">أبرز الرؤى</span></div><div class="insight-list">${(d.insights||[]).map(ins=>{const c=ic[ins.type]||ic.info;return`<div class="insight-item"><div class="ins-icon" style="background:${c.bg};color:${c.c};">${c.i}</div><div class="ins-text">${ins.text}</div></div>`}).join('')}</div></div>
+  <div class="card"><div class="card-hdr"><span class="card-title">التوصيات التنفيذية</span></div><div class="rec-list">${(d.recommendations||[]).map(r=>{
+  const txt=r.text||'';
+  let toolBtn='';
+  if(txt.includes('CRM')||txt.includes('عملاء'))toolBtn=`<button class="btn sm" onclick="showPage('crm',null)" style="margin-top:5px;">👥 إنشاء CRM ↗</button>`;
+  else if(txt.includes('KPI')||txt.includes('مؤشر'))toolBtn=`<button class="btn sm" onclick="showPage('kpi',null)" style="margin-top:5px;">📊 إنشاء KPI ↗</button>`;
+  else if(txt.includes('خطة')||txt.includes('تنفيذ')||txt.includes('90'))toolBtn=`<button class="btn sm" onclick="showPage('plan',null)" style="margin-top:5px;">📋 إنشاء الخطة ↗</button>`;
+  else if(txt.includes('تسويق')||txt.includes('حملة'))toolBtn=`<button class="btn sm" onclick="showPage('outputs',null)" style="margin-top:5px;">✦ إنشاء محتوى ↗</button>`;
+  return`<div class="rec-item"><div class="rec-num">${r.rank}</div><div><div class="rec-text">${r.text}</div><div class="rec-pri ${r.priority==='high'?'pri-h':r.priority==='medium'?'pri-m':'pri-l'}">${r.priority==='high'?'أولوية عالية':r.priority==='medium'?'أولوية متوسطة':'أولوية منخفضة'}</div>${toolBtn}</div></div>`}).join('')}</div></div>`;
+  setTimeout(()=>{
+    const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو'];
+    const vals=[42,58,51,72,68,parseInt(fd.revenue)/10000||85];
+    const bc=document.getElementById('barChart');
+    if(bc&&!bc._chart){bc._chart=new Chart(bc,{type:'bar',data:{labels:months,datasets:[{label:'الإيرادات',data:vals,backgroundColor:'rgba(83,74,183,0.75)',borderColor:'#534AB7',borderWidth:0,borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.05)'}},x:{grid:{display:false}}}}});}
+    const cats=['المنتج الرئيسي','المنتجات الثانوية','الخدمات','أخرى'];
+    const pc=document.getElementById('pieChart');
+    if(pc&&!pc._chart){pc._chart=new Chart(pc,{type:'doughnut',data:{labels:cats,datasets:[{data:[40,25,22,13],backgroundColor:['#534AB7','#1D9E75','#D85A30','#EF9F27'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:10}}},cutout:'55%'}});}
+  },300);
+  return html;
+}
+function rDash(d){
+  const html=`<div class="out-hdr"><div><div class="out-title">لوحة التحليل التفاعلية</div><div class="meta-row"><span class="pill green">مكتملة</span><span class="pill gray">KPI</span></div></div><div class="action-row"><button class="btn sm" onclick="regenOutput('dashboard')">🔄 إعادة توليد</button><button class="btn sm primary">⬇ تصدير</button></div></div>
+  <div class="metrics-row">${(d.kpis||[]).map(k=>`<div class="metric"><div class="m-label">${k.label}</div><div class="m-val">${k.value}</div><div class="m-chg ${k.changeType==='up'?'up':'down'}">${k.change}</div></div>`).join('')}</div>
+  <div class="two-col">
+    <div class="card"><div class="card-hdr"><span class="card-title">📊 أداء القنوات التسويقية</span></div><canvas id="channelChart"></canvas></div>
+    <div class="card"><div class="card-hdr"><span class="card-title">🕸️ مؤشرات الأداء</span></div><canvas id="radarChart"></canvas></div>
+  </div>
+  <div class="card"><div class="card-hdr"><span class="card-title">📈 النمو الشهري</span></div><canvas id="lineChart" height="100"></canvas></div>`;
+  setTimeout(()=>{
+    const ch=d.channels||[{name:'إنستجرام',percentage:45},{name:'جوجل',percentage:25},{name:'سناب شات',percentage:18},{name:'أخرى',percentage:12}];
+    const cc=document.getElementById('channelChart');
+    if(cc&&!cc._chart){cc._chart=new Chart(cc,{type:'bar',data:{labels:ch.map(c=>c.name),datasets:[{data:ch.map(c=>c.percentage),backgroundColor:['#534AB7','#1D9E75','#EF9F27','#B4B2A9'],borderRadius:6,borderWidth:0}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,max:100,grid:{color:'rgba(0,0,0,0.05)'}},y:{grid:{display:false}}}}});}
+    const rc=document.getElementById('radarChart');
+    if(rc&&!rc._chart){rc._chart=new Chart(rc,{type:'radar',data:{labels:['رضا العملاء','الجودة','الكفاءة','النمو','الربحية'],datasets:[{data:[82,75,68,71,64],backgroundColor:'rgba(83,74,183,0.2)',borderColor:'#534AB7',borderWidth:2,pointBackgroundColor:'#534AB7',pointRadius:4}]},options:{scales:{r:{beginAtZero:true,max:100,ticks:{display:false},grid:{color:'rgba(0,0,0,0.08)'}}},plugins:{legend:{display:false}}}});}
+    const lc=document.getElementById('lineChart');
+    if(lc&&!lc._chart){lc._chart=new Chart(lc,{type:'line',data:{labels:['يناير','فبراير','مارس','أبريل','مايو','يونيو'],datasets:[{label:'النمو',data:[42,55,51,68,74,85],borderColor:'#534AB7',backgroundColor:'rgba(83,74,183,0.1)',borderWidth:2,fill:true,tension:0.4,pointBackgroundColor:'#534AB7',pointRadius:4}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.05)'}},x:{grid:{display:false}}}}});}
+  },300);
+  return html;
+}
+function rMkt(d){const bg={'إنستجرام':'#EEEDFE','سناب شات':'#E1F5EE','تويتر X':'#E6F1FB','جوجل':'#FAECE7'};return`<div class="out-hdr"><div><div class="out-title">المحتوى التسويقي</div><div class="meta-row"><span class="pill green">مكتمل</span><span class="pill purple">عربي</span></div></div><div class="action-row"><button class="btn sm" onclick="regenOutput('marketing')">🔄 إعادة توليد</button><button class="btn sm primary">⬇ تصدير</button></div></div><div class="post-grid">${(d.posts||[]).map((p,i)=>`<div class="post-card"><div class="post-hdr" style="background:${bg[p.platform]||'#F1EFE8'};"><span class="post-platform">${p.platform} — ${p.type}</span><button class="copy-btn" onclick="cpPost(${i})">نسخ</button></div><div class="post-body"><div class="post-text" id="pt${i}">${p.headline?`<b>${p.headline}</b>\n\n`:''}${p.content}</div>${(p.hashtags||[]).length?`<div class="hash-row">${p.hashtags.map(h=>`<span class="hashtag">${h}</span>`).join('')}</div>`:''}</div></div>`).join('')}</div><div class="card"><div class="card-hdr"><span class="card-title">توصيات الجدولة</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;"><div style="padding:10px;background:var(--bg3);border-radius:var(--r);"><div style="font-size:11px;font-weight:500;margin-bottom:3px;">أفضل الأيام</div><div style="font-size:12px;color:var(--txt2);">${d.schedule?.bestDays||'—'}</div></div><div style="padding:10px;background:var(--bg3);border-radius:var(--r);"><div style="font-size:11px;font-weight:500;margin-bottom:3px;">أفضل الأوقات</div><div style="font-size:12px;color:var(--txt2);">${d.schedule?.bestTimes||'—'}</div></div><div style="padding:10px;background:var(--bg3);border-radius:var(--r);"><div style="font-size:11px;font-weight:500;margin-bottom:3px;">الجمهور</div><div style="font-size:12px;color:var(--txt2);">${d.schedule?.audience||'—'}</div></div></div></div>`}
+function rStudy(d){return`<div class="out-hdr"><div><div class="out-title">الدراسة التحليلية</div><div class="meta-row"><span class="pill green">مكتملة</span></div></div><div class="action-row"><button class="btn sm" onclick="regenOutput('study')">🔄 إعادة توليد</button></div></div><div class="two-col"><div class="card"><div class="card-hdr"><span class="card-title">نظرة عامة</span></div><div style="display:flex;flex-direction:column;gap:8px;"><div style="padding:10px;background:var(--bg3);border-radius:var(--r);"><div style="font-size:11px;color:var(--txt2);">حجم السوق</div><div style="font-size:14px;font-weight:500;margin-top:2px;">${d.marketSize||'—'}</div></div><div style="padding:10px;background:var(--bg3);border-radius:var(--r);"><div style="font-size:11px;color:var(--txt2);">معدل النمو</div><div style="font-size:14px;font-weight:500;margin-top:2px;">${d.growthRate||'—'}</div></div><div style="padding:10px;background:var(--bg3);border-radius:var(--r);"><div style="font-size:11px;color:var(--txt2);">الجمهور</div><div style="font-size:14px;font-weight:500;margin-top:2px;">${d.targetAudience||'—'}</div></div></div></div><div style="display:flex;flex-direction:column;gap:10px;"><div class="card"><div class="card-hdr"><span class="card-title">الفرص</span></div><div style="display:flex;flex-direction:column;gap:5px;">${(d.opportunities||[]).map(o=>`<div style="display:flex;gap:7px;font-size:12px;"><span style="color:var(--grn);">✓</span>${o}</div>`).join('')}</div></div><div class="card"><div class="card-hdr"><span class="card-title">التحديات</span></div><div style="display:flex;flex-direction:column;gap:5px;">${(d.threats||[]).map(t=>`<div style="display:flex;gap:7px;font-size:12px;"><span style="color:var(--red);">!</span>${t}</div>`).join('')}</div></div></div></div><div class="card"><div class="card-hdr"><span class="card-title">التوصيات الاستراتيجية</span></div><div class="rec-list">${(d.recommendations||[]).map((r,i)=>`<div class="rec-item"><div class="rec-num">${i+1}</div><div class="rec-text">${r}</div></div>`).join('')}</div></div>`}
+function cpPost(i){const el=document.getElementById('pt'+i);navigator.clipboard.writeText(el.textContent).catch(()=>{});const b=el.closest('.post-card').querySelector('.copy-btn');b.textContent='✓ تم';setTimeout(()=>b.textContent='نسخ',2000)}
+function addReport(sub){const g=document.getElementById('reportsGrid');if(g.querySelector('[style*="grid-column"]'))g.innerHTML='';const icons={report:'▤',dashboard:'▦',marketing:'✦',study:'◉'},bgs={report:'#EEEDFE',dashboard:'#E1F5EE',marketing:'#FBEAF0',study:'#FAECE7'},labels={report:'تقرير إداري',dashboard:'لوحة تحليل',marketing:'محتوى تسويقي',study:'دراسة تحليلية'};Object.keys(sub.results).forEach(k=>{const div=document.createElement('div');div.className='rep-card';div.innerHTML=`<div class="rep-top"><div class="rep-icon" style="background:${bgs[k]};">${icons[k]}</div><span class="pill green">مكتمل</span></div><div style="font-size:13px;font-weight:500;margin-bottom:5px;line-height:1.5;">${labels[k]} — ${sub.formData.companyName}</div><div style="font-size:11px;color:var(--txt2);margin-bottom:10px;">${new Date(sub.id).toLocaleDateString('ar-SA')}</div><button class="btn sm" onclick="viewSub(${sub.id},'${k}')">عرض</button>`;g.prepend(div)})}
+function viewSub(id,key){const s=subs.find(x=>x.id===id);if(s){activeTab=key;showOutputsPage(s)}}
+
+function regenOutput(type){
+  const key = localStorage.getItem('ant_key');
+  if(!key){alert('يرجى إضافة API Key أولاً');return;}
+  const el = document.getElementById('outContent-'+type);
+  if(!el)return;
+  // Show loading state
+  el.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;gap:14px;">
+    <div style="font-size:28px;animation:spin 1.2s linear infinite;display:inline-block;">⚙</div>
+    <div style="font-size:13px;font-weight:500;">جارٍ إعادة التوليد...</div>
+    <div style="font-size:12px;color:var(--txt2);">الذكاء الاصطناعي يعيد تحليل البيانات</div>
+  </div>`;
+  callAI(type, key).then(data=>{
+    if(type==='report')el.innerHTML=rReport(data);
+    else if(type==='dashboard')el.innerHTML=rDash(data);
+    else if(type==='marketing')el.innerHTML=rMkt(data);
+    else if(type==='study')el.innerHTML=rStudy(data);
+    // Update saved results
+    if(subs.length>0){
+      subs[subs.length-1].results[type]=data;
+    }
+  }).catch(e=>{
+    el.innerHTML=`<div style="text-align:center;padding:40px;"><div style="color:var(--red);font-size:13px;">⚠ خطأ: ${e.message}</div><button class="btn primary" style="margin-top:14px;" onclick="regenOutput('${type}')">حاول مرة أخرى</button></div>`;
+  });
+}
+
+
+// ─── CRM Storage ─────────────────────────────────────────────────────────────
+let crmClients = JSON.parse(localStorage.getItem('crm_clients')||'[]')
+function saveCRM(){localStorage.setItem('crm_clients',JSON.stringify(crmClients))}
+
+async function buildCRM(){
+  const key=localStorage.getItem('ant_key')
+  if(!key){alert('يرجى إضافة API Key أولاً');return}
+  const body=document.getElementById('crmBody')
+  body.innerHTML=`<div style="text-align:center;padding:40px;"><div style="font-size:28px;animation:spin 1.2s linear infinite;display:inline-block;">⚙</div><div style="margin-top:12px;font-size:13px;">الذكاء الاصطناعي يبني نظام CRM مخصص لشركتك...</div></div>`
+  
+  const prompt=`أنت خبير CRM. بناءً على هذه الشركة: الاسم=${fd.companyName}, القطاع=${fd.sector}, الحجم=${fd.size}
+  أنشئ 5 عملاء نموذجيين لنظام CRM. أرجع JSON فقط:
+  {"columns":["اسم العميل","الشركة","القطاع","قيمة الصفقة","المرحلة","آخر تواصل","المسؤول"],"stages":["عميل محتمل","تواصل أولي","عرض سعر","تفاوض","مغلق - رابح","مغلق - خاسر"],"clients":[{"name":"...","company":"...","sector":"...","value":"...","stage":"عميل محتمل","lastContact":"2026-04-01","owner":"...","notes":"..."}]}`
+  
+  try{
+    const r=await fetch('https://dark-fire-ce6a.engineer-raid-hamawi.workers.dev',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:2000,messages:[{role:'user',content:prompt}]})})
+    const d=await r.json()
+    const text=d.content?.[0]?.text||''
+    const data=JSON.parse(text.replace(/```json|```/g,'').trim())
+    crmClients=[...data.clients]
+    saveCRM()
+    renderCRM(data)
+  }catch(e){body.innerHTML=`<div style="text-align:center;padding:40px;color:var(--red);">خطأ: ${e.message}<br><button class="btn primary" onclick="buildCRM()" style="margin-top:12px;">حاول مرة أخرى</button></div>`}
+}
+
+function renderCRM(data){
+  const stages=data?.stages||['عميل محتمل','تواصل أولي','عرض سعر','تفاوض','مغلق - رابح']
+  const stageColors={'عميل محتمل':'#EEEDFE','تواصل أولي':'#E6F1FB','عرض سعر':'#FAEEDA','تفاوض':'#FBEAF0','مغلق - رابح':'#E1F5EE','مغلق - خاسر':'#FAECE7'}
+  const stageText={'عميل محتمل':'#3C3489','تواصل أولي':'#0C447C','عرض سعر':'#633806','تفاوض':'#72243E','مغلق - رابح':'#085041','مغلق - خاسر':'#712B13'}
+  const body=document.getElementById('crmBody')
+  body.innerHTML=`
+    <div style="margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap;">
+      <div class="metric" style="flex:1;min-width:120px;"><div class="m-label">إجمالي العملاء</div><div class="m-val">${crmClients.length}</div></div>
+      <div class="metric" style="flex:1;min-width:120px;"><div class="m-label">العملاء المحتملين</div><div class="m-val">${crmClients.filter(c=>c.stage==='عميل محتمل').length}</div></div>
+      <div class="metric" style="flex:1;min-width:120px;"><div class="m-label">الصفقات المفتوحة</div><div class="m-val">${crmClients.filter(c=>!c.stage.includes('مغلق')).length}</div></div>
+      <div class="metric" style="flex:1;min-width:120px;"><div class="m-label">المغلقة - رابح</div><div class="m-val up">${crmClients.filter(c=>c.stage==='مغلق - رابح').length}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">قائمة العملاء</span><button class="btn sm primary" onclick="addCRMClient()">+ إضافة عميل</button></div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead><tr style="background:var(--bg3);">
+            <th style="padding:9px 12px;text-align:right;font-weight:500;border-bottom:1px solid var(--bdr);">اسم العميل</th>
+            <th style="padding:9px 12px;text-align:right;font-weight:500;border-bottom:1px solid var(--bdr);">الشركة</th>
+            <th style="padding:9px 12px;text-align:right;font-weight:500;border-bottom:1px solid var(--bdr);">قيمة الصفقة</th>
+            <th style="padding:9px 12px;text-align:right;font-weight:500;border-bottom:1px solid var(--bdr);">المرحلة</th>
+            <th style="padding:9px 12px;text-align:right;font-weight:500;border-bottom:1px solid var(--bdr);">آخر تواصل</th>
+            <th style="padding:9px 12px;text-align:right;font-weight:500;border-bottom:1px solid var(--bdr);">إجراء</th>
+          </tr></thead>
+          <tbody id="crmTableBody">
+            ${crmClients.map((c,i)=>`<tr style="border-bottom:1px solid var(--bdr);">
+              <td style="padding:9px 12px;font-weight:500;">${c.name}</td>
+              <td style="padding:9px 12px;color:var(--txt2);">${c.company||'—'}</td>
+              <td style="padding:9px 12px;font-weight:500;color:var(--grn);">${c.value||'—'}</td>
+              <td style="padding:9px 12px;"><select onchange="updateClientStage(${i},this.value)" style="font-size:11px;padding:3px 7px;border-radius:6px;border:1px solid var(--bdr2);background:${stageColors[c.stage]||'#f0ede8'};color:${stageText[c.stage]||'#181816'};font-family:inherit;cursor:pointer;">
+                ${stages.map(s=>`<option value="${s}" ${c.stage===s?'selected':''}>${s}</option>`).join('')}
+              </select></td>
+              <td style="padding:9px 12px;color:var(--txt2);">${c.lastContact||'—'}</td>
+              <td style="padding:9px 12px;"><button class="btn sm" onclick="deleteCRMClient(${i})">حذف</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`
+}
+
+function updateClientStage(i,stage){crmClients[i].stage=stage;saveCRM();renderCRM(null)}
+function deleteCRMClient(i){crmClients.splice(i,1);saveCRM();renderCRM(null)}
+function addCRMClient(){
+  const name=prompt('اسم العميل:');if(!name)return;
+  const company=prompt('اسم الشركة:');
+  const value=prompt('قيمة الصفقة (مثال: 50,000 ريال):');
+  crmClients.push({name,company:company||'',value:value||'',stage:'عميل محتمل',lastContact:new Date().toISOString().split('T')[0],notes:''});
+  saveCRM();renderCRM(null);
+}
+
+// ─── KPI Builder ─────────────────────────────────────────────────────────────
+async function buildKPI(){
+  const key=localStorage.getItem('ant_key')
+  if(!key){alert('يرجى إضافة API Key أولاً');return}
+  const body=document.getElementById('kpiBody')
+  body.innerHTML=`<div style="text-align:center;padding:40px;"><div style="font-size:28px;animation:spin 1.2s linear infinite;display:inline-block;">⚙</div><div style="margin-top:12px;font-size:13px;">الذكاء الاصطناعي يبني مؤشرات KPI مخصصة...</div></div>`
+  
+  const prompt=`أنت خبير استراتيجي. بناءً على: الشركة=${fd.companyName}, القطاع=${fd.sector}, الإيرادات=${fd.revenue}, الطلبات=${fd.orders}
+  أنشئ 8 مؤشرات KPI مخصصة. أرجع JSON فقط:
+  {"kpis":[{"name":"...","current":"...","target":"...","unit":"...","frequency":"شهري","status":"on-track","description":"...","actions":["...","..."]}]}`
+  
+  try{
+    const r=await fetch('https://dark-fire-ce6a.engineer-raid-hamawi.workers.dev',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:2000,messages:[{role:'user',content:prompt}]})})
+    const d=await r.json()
+    const text=d.content?.[0]?.text||''
+    const data=JSON.parse(text.replace(/```json|```/g,'').trim())
+    renderKPI(data)
+  }catch(e){body.innerHTML=`<div style="text-align:center;padding:40px;color:var(--red);">خطأ: ${e.message}<br><button class="btn primary" onclick="buildKPI()" style="margin-top:12px;">حاول مرة أخرى</button></div>`}
+}
+
+function renderKPI(data){
+  const statusColors={'on-track':'#E1F5EE','at-risk':'#FAEEDA','off-track':'#FAECE7'}
+  const statusText={'on-track':'#085041','at-risk':'#633806','off-track':'#712B13'}
+  const statusLabel={'on-track':'✓ في المسار','at-risk':'⚠ يحتاج متابعة','off-track':'✕ خارج المسار'}
+  const body=document.getElementById('kpiBody')
+  body.innerHTML=`
+    <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div><div style="font-size:15px;font-weight:500;">مؤشرات الأداء الرئيسية — ${fd.companyName||'شركتك'}</div><div style="font-size:12px;color:var(--txt2);margin-top:2px;">تحديث: ${new Date().toLocaleDateString('ar-SA')}</div></div>
+      <button class="btn sm" onclick="buildKPI()">🔄 إعادة توليد</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+      ${(data.kpis||[]).map(kpi=>`
+        <div class="card">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:500;">${kpi.name}</div>
+            <span style="font-size:10px;font-weight:500;padding:2px 9px;border-radius:999px;background:${statusColors[kpi.status]||'#E1F5EE'};color:${statusText[kpi.status]||'#085041'};white-space:nowrap;">${statusLabel[kpi.status]||kpi.status}</span>
+          </div>
+          <div style="display:flex;gap:14px;margin-bottom:10px;">
+            <div><div style="font-size:10px;color:var(--txt2);">الحالي</div><div style="font-size:18px;font-weight:500;">${kpi.current} <span style="font-size:11px;color:var(--txt2);">${kpi.unit||''}</span></div></div>
+            <div><div style="font-size:10px;color:var(--txt2);">الهدف</div><div style="font-size:18px;font-weight:500;color:var(--acc);">${kpi.target} <span style="font-size:11px;color:var(--txt2);">${kpi.unit||''}</span></div></div>
+            <div><div style="font-size:10px;color:var(--txt2);">التكرار</div><div style="font-size:12px;margin-top:4px;">${kpi.frequency||'شهري'}</div></div>
+          </div>
+          <div style="font-size:11px;color:var(--txt2);line-height:1.6;margin-bottom:8px;">${kpi.description||''}</div>
+          ${kpi.actions?.length?`<div style="font-size:10px;font-weight:500;margin-bottom:4px;color:var(--txt2);">خطوات التحسين:</div><div style="display:flex;flex-direction:column;gap:3px;">${kpi.actions.map(a=>`<div style="font-size:11px;display:flex;gap:6px;"><span style="color:var(--acc);">←</span>${a}</div>`).join('')}</div>`:''}
+        </div>`).join('')}
+    </div>`
+}
+
+// ─── 90-Day Plan ─────────────────────────────────────────────────────────────
+async function buildPlan(){
+  const key=localStorage.getItem('ant_key')
+  if(!key){alert('يرجى إضافة API Key أولاً');return}
+  const body=document.getElementById('planBody')
+  body.innerHTML=`<div style="text-align:center;padding:40px;"><div style="font-size:28px;animation:spin 1.2s linear infinite;display:inline-block;">⚙</div><div style="margin-top:12px;font-size:13px;">الذكاء الاصطناعي يبني خطة العمل 90 يوم...</div></div>`
+  
+  const prompt=`أنت مستشار أعمال استراتيجي. بناءً على: الشركة=${fd.companyName}, القطاع=${fd.sector}, الإيرادات=${fd.revenue}, الحجم=${fd.size}
+  أنشئ خطة عمل تنفيذية 90 يوم. أرجع JSON فقط:
+  {"objective":"...","months":[{"month":"الشهر الأول (1-30 يوم)","focus":"...","tasks":[{"task":"...","priority":"high","owner":"...","kpi":"..."}],"milestone":"..."},{"month":"الشهر الثاني (31-60 يوم)","focus":"...","tasks":[{"task":"...","priority":"medium","owner":"...","kpi":"..."}],"milestone":"..."},{"month":"الشهر الثالث (61-90 يوم)","focus":"...","tasks":[{"task":"...","priority":"medium","owner":"...","kpi":"..."}],"milestone":"..."}],"expectedResults":["...","...","..."]}`
+  
+  try{
+    const r=await fetch('https://dark-fire-ce6a.engineer-raid-hamawi.workers.dev',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:2500,messages:[{role:'user',content:prompt}]})})
+    const d=await r.json()
+    const text=d.content?.[0]?.text||''
+    const data=JSON.parse(text.replace(/```json|```/g,'').trim())
+    renderPlan(data)
+  }catch(e){body.innerHTML=`<div style="text-align:center;padding:40px;color:var(--red);">خطأ: ${e.message}<br><button class="btn primary" onclick="buildPlan()" style="margin-top:12px;">حاول مرة أخرى</button></div>`}
+}
+
+function renderPlan(data){
+  const priColors={'high':'#FAECE7','medium':'#FAEEDA','low':'#E1F5EE'}
+  const priText={'high':'#712B13','medium':'#633806','low':'#085041'}
+  const priLabel={'high':'عالية','medium':'متوسطة','low':'منخفضة'}
+  const body=document.getElementById('planBody')
+  body.innerHTML=`
+    <div style="margin-bottom:16px;">
+      <div style="font-size:15px;font-weight:500;margin-bottom:4px;">خطة العمل التنفيذية 90 يوم — ${fd.companyName||'شركتك'}</div>
+      <div style="font-size:12px;color:var(--txt2);line-height:1.7;background:var(--acc-l);padding:10px 14px;border-radius:var(--r);color:var(--acc-d);">🎯 الهدف الرئيسي: ${data.objective||''}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:16px;">
+      ${(data.months||[]).map((m,mi)=>`
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0;">${mi+1}</div>
+            <div><div style="font-size:13px;font-weight:500;">${m.month}</div><div style="font-size:11px;color:var(--acc);margin-top:1px;">التركيز: ${m.focus}</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px;">
+            ${(m.tasks||[]).map(t=>`
+              <div style="display:flex;align-items:flex-start;gap:9px;padding:9px 11px;background:var(--bg3);border-radius:var(--r);">
+                <span style="font-size:10px;font-weight:500;padding:2px 8px;border-radius:999px;background:${priColors[t.priority]||'#E1F5EE'};color:${priText[t.priority]||'#085041'};flex-shrink:0;margin-top:1px;">${priLabel[t.priority]||t.priority}</span>
+                <div style="flex:1;"><div style="font-size:12px;">${t.task}</div><div style="font-size:10px;color:var(--txt2);margin-top:2px;">المسؤول: ${t.owner||'—'} · KPI: ${t.kpi||'—'}</div></div>
+              </div>`).join('')}
+          </div>
+          <div style="background:var(--grn-l);color:var(--grn);padding:8px 12px;border-radius:var(--r);font-size:11px;font-weight:500;">🏁 المعلم: ${m.milestone}</div>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">النتائج المتوقعة بعد 90 يوم</span></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        ${(data.expectedResults||[]).map(r=>`<div style="display:flex;gap:9px;font-size:12px;align-items:flex-start;"><span style="color:var(--grn);flex-shrink:0;">✓</span>${r}</div>`).join('')}
+      </div>
+    </div>`
+}
+
+// ─── Generic tool builder ─────────────────────────────────────────────────────
+async function buildTool(type){
+  const tools={
+    competitors:{page:'tools',label:'تحليل المنافسين'},
+    pricing:{page:'tools',label:'استراتيجية التسعير'},
+    hiring:{page:'tools',label:'خطة التوظيف'}
+  }
+  const key=localStorage.getItem('ant_key')
+  if(!key){alert('يرجى إضافة API Key أولاً');return}
+  alert('هذه الأداة قيد التطوير — ستكون متاحة قريباً!')
+}
+
+// Load CRM on page open
+const origShowPage=showPage
+
+renderStep(1);updateDash()
+</script>
+</body>
+</html>
